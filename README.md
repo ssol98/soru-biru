@@ -8,18 +8,27 @@ P형 여행자를 위한 여행 계획 앱 아이디어. 가고 싶은 곳을 �
   - 와이어프레임 · 메뉴 구조도 · 데이터 구조 탭: v5 기준 (v6~v11 미반영)
 - `slides/` — 아이디어 공유 발표(Claude Slides 원본, 15장). 이미지(`/_blob/...`)는 Claude 아티팩트에 올라가 있어 이 저장소에는 없음.
 
-## 실행 (Next.js 서버)
-`/`에서 시연 HTML을 그대로 내보냅니다. 폰 화면(520px 이하)에서는 폰 프레임·문서 탭 없이 앱이 화면 전체를 씁니다.
+## 제품 앱 (Next.js)
+시연 프로토타입의 기획을 React 컴포넌트로 옮긴 실제 앱입니다. 폰에서는 화면 전체, 큰 화면에서는 가운데 폰 폭으로 보입니다.
 
 ```bash
 npm install
-npm run dev      # 개발: http://localhost:3000
-npm run build && npm start   # 운영 모드
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-- `prototype/index.html` — 시연 원본. 아티팩트 새 버전을 받으면 이 파일만 덮어쓰면 됩니다.
-- `lib/prototype.ts` — 내보낼 때 `<head>` 정리(제목·설명·OG·아이콘·lang), 폰 전체 화면 CSS 주입
-- `app/route.ts` — `/` (빌드 때 정적 생성) · `app/healthz/route.ts` — 상태 확인
+| 위치 | 내용 |
+|---|---|
+| `lib/domain/data.ts` | 마스터 데이터(장소·항공편·좌표·환율·현지 정보) — **시연용 더미**, 실제 API로 바꿀 자리 |
+| `lib/domain/engine.ts` | 일정 엔진: J처럼 정리(자동 배치), 확인할 것, 이동 시간, 가는 길 역계산, 숙소 지역 추천, 경비 추정 |
+| `lib/domain/seed.ts` | 시작 데이터(오사카 2박 3일 + 지난 여행 2개) |
+| `lib/store.ts` | 상태·동작(zustand + immer). 여행·내 장소·내 정보는 기기(localStorage)에 저장 |
+| `components/App.tsx` | 하단 메뉴(일정·여행 정보·추억·마이), 담기 버튼, 시트, 토스트 |
+| `components/screens/*` | 화면: 일정, 여행 정보, 추억, 마이, 장소, 담기, 가는 길, 뼈대 만들기, 메인 여행지, 숙소, 경비, 지난 여행 |
+| `components/sheets/Sheets.tsx` | 여행 바꾸기, 후보 고르기, 날짜 고르기, 지출 기록, 추억 남기기, 다시 정리 확인 |
+
+- [마이] › 시연 설정에서 '지금 시각'(여행 전·여행 중·여행 후)과 시작 데이터를 바꿀 수 있습니다.
+- `/prototype` — 기획 시연 HTML 원본(v11, 와이어프레임·메뉴 구조도·데이터 구조 탭 포함)
 
 ## 원본 링크 (비공개)
 - 시연: https://claude.ai/artifact/N8Q1KxXbsqBK9XJgXUYmNU

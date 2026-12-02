@@ -1,0 +1,11 @@
+{
+  "name": "소루비루",
+  "short_name": "소루비루",
+  "description": "가고 싶은 곳만 던지면 J처럼 짜 주는 여행 앱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF2F7",
+  "theme_color": "#EEF2F7",
+  "lang": "ko",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
