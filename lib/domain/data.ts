@@ -1,5 +1,5 @@
 /**
- * 소루비루 마스터 데이터 (시연용 더미).
+ * PJ패스 마스터 데이터 (시연용 더미).
  * 실제 서비스에서는 장소 검색·지오코딩·항공 스케줄·환율 API로 바뀔 자리다.
  */
 import type { BlockDef, BlockKey, Cat, Cur, ExpCat, Flight, Place } from "./types";
@@ -70,6 +70,8 @@ const ROWS: Row[] = [
 
 export const PL: Place[] = ROWS.map(([id, city, name, kw, cat, area, pref, dur, lat, lng]) => ({ id, city, name, kw, cat, area, pref, dur, lat, lng }));
 export const PM: Record<string, Place> = Object.fromEntries(PL.map((p) => [p.id, p]));
+/** 구글 검색으로 받은 장소를 장소 목록에 올린다 (id는 'g:'로 시작) */
+export const registerPlace = (p: Place) => void (PM[p.id] = p);
 
 export const CITY_C: Record<string, [number, number]> = { 오사카: [34.6937, 135.5023], 후쿠오카: [33.5902, 130.4017], 다낭: [16.0544, 108.2022] };
 export const APC: Record<string, [number, number]> = { ICN: [37.4602, 126.4407], GMP: [37.5583, 126.7906], KIX: [34.432, 135.2304], FUK: [33.5859, 130.451], DAD: [16.0439, 108.1994] };

@@ -1,11 +1,11 @@
 {
-  "name": "소루비루",
-  "short_name": "소루비루",
+  "name": "PJ패스",
+  "short_name": "PJ패스",
   "description": "가고 싶은 곳만 던지면 J처럼 짜 주는 여행 앱",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EEF2F7",
-  "theme_color": "#EEF2F7",
+  "background_color": "#FFFBEA",
+  "theme_color": "#FFFBEA",
   "lang": "ko",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

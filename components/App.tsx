@@ -93,7 +93,7 @@ export default function App() {
   if (!hydrated)
     return (
       <div className="screen">
-        <div className="loading">소루비루</div>
+        <div className="loading">PJ패스</div>
       </div>
     );
 

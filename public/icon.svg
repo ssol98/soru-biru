@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#17212B"/><circle cx="18" cy="32" r="6" fill="#4C93EC"/><circle cx="32" cy="32" r="6" fill="#FFC93C"/><circle cx="46" cy="32" r="6" fill="#EE6650"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 앱 아이콘(홈 화면·설치용, 맑은 날 패스 · 로고 A 스위치): 손잡이가 P에서 J로 넘어간 순간 -->
+  <rect width="512" height="512" rx="112" fill="#3F6FE8"/>
+  <rect x="52" y="146" width="408" height="220" rx="110" fill="#FFF0A3"/>
+  <text x="148" y="292" text-anchor="middle" font-family="IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="700" font-size="96" fill="#15254F" fill-opacity=".35">P</text>
+  <circle cx="350" cy="256" r="90" fill="#FFFFFF"/>
+  <text x="350" y="290" text-anchor="middle" font-family="IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="700" font-size="100" fill="#3F6FE8">J</text>
+</svg>

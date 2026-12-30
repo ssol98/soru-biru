@@ -11,6 +11,7 @@ import { FlightField } from "./Out";
 export function MainDayUI({ t, d }: { t: Trip; d: number }) {
   const mpend = useApp((s) => s.mpend);
   const mErr = useApp((s) => s.mErr[d]);
+  const busy = useApp((s) => s.busy);
   const A = useApp.getState();
   const ms = mainsOf(t, d),
     x = days(t)[d - 1];
@@ -76,7 +77,7 @@ export function MainDayUI({ t, d }: { t: Trip; d: number }) {
             }}
           >
             <input name="q" type="text" autoComplete="off" placeholder="꼭 갈 곳 (예: 유니버설, 오사카성)" aria-label={`${d}일차 메인 여행지`} />
-            <button type="submit">찾기</button>
+            <button type="submit" disabled={busy}>{busy ? "찾는 중" : "찾기"}</button>
           </form>
           {mErr && <p className="err">{mErr}</p>}
         </>

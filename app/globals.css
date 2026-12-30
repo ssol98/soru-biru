@@ -315,21 +315,35 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:6p
 .prof .av{width:48px;height:48px;border-radius:50%;background:var(--tag);color:var(--tag-ink);display:grid;place-items:center;font-family:var(--f-disp);font-size:22px;flex:none}
 
 /* ===== v10 앱 리디자인: 하루 시간축(Structured) + 동선 지도(Wanderlog) + 말랑한 톤(Tiimo). 앱(.screen) 안에만 적용 ===== */
+/* ===== PJ패스 디자인 시스템 · 맑은 날 패스 (연노랑 × 중간파랑, 2026-12-30 확정) =====
+   키   중간파랑 --tag(+--tag-ink) : 누를 곳 — CTA·선택된 칩·경로선·탭 활성 (큰 파랑 면은 화면당 1개)
+   서브 연노랑  --sub(+--sub-ink) : 담긴 것 — 담은 장소 카드·태그·하이라이트 ('P가 던진 것'은 늘 노랑)
+   파랑 면 --blue-soft : 안내 박스·메인 여행지 행 · 바탕 --surface2(따뜻한 흰) · 글자 --ink(남색)
+   규칙: 노랑 위 글자는 흰색 금지 → 항상 --sub-ink · 면적 비율 바탕60/노랑25/파랑10/글자5
+   Figma: OlUNcyB205F8wFK21WKblo · 페이지 "BR · 연노랑×파랑" */
 .screen{
-  --surface2:#EEF2F7; --surface:#FFFFFF; --ink:#1C2433; --muted:#667386; --line:#E2E7EE;
-  --tag:#FFC93C; --tag-ink:#3A2A00; --soft:#F6F8FB;
-  --b-am:#4C93EC; --b-lunch:#EFA334; --b-pm:#34AE72; --b-eve:#EE6650; --b-night:#7A69EE;
-  --sh:0 1px 2px rgba(28,36,51,.06),0 6px 18px rgba(28,36,51,.07);
+  --surface2:#FFFBEA; --surface:#FFFFFF; --ink:#15254F; --muted:#5B6788; --line:#ECE6C8; --soft:#F6F1DA;
+  --tag:#3F6FE8; --tag-ink:#FFFFFF; --accent:#2A54C2; --pin:#3F6FE8; --blue-soft:#E4ECFE;
+  --sub:#FFF0A3; --sub-strong:#FFD84A; --sub-ink:#15254F;
+  --ok:#2E9C6A; --bad:#D9493A; --warn:#B8740A;
+  --b-am:#4C8FE0; --b-lunch:#D9A300; --b-pm:#2E9C6A; --b-eve:#E2733F; --b-night:#5E52B8;
+  --sh:0 1px 2px rgba(21,37,79,.06),0 6px 18px rgba(21,37,79,.08);
   --f-disp:"Jua","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .screen{
-  --surface2:#10141B; --surface:#1A202A; --ink:#E8EDF4; --muted:#93A0B2; --line:#2A3240; --soft:#222A36;
-  --tag:#FFC93C; --tag-ink:#2A1E00; --b-am:#6AA8F5; --b-lunch:#F2B24E; --b-pm:#4CC489; --b-eve:#F27C68; --b-night:#9386F5;
-  --sh:0 0 0 1px #2A3240 }}
+  --surface2:#0F1730; --surface:#18223F; --ink:#EEF2FF; --muted:#9AA6C8; --line:#2A3760; --soft:#1F2B4D;
+  --tag:#6E95FF; --tag-ink:#0B1430; --accent:#8FB0FF; --pin:#6E95FF; --blue-soft:#22325F;
+  --sub:#FFE98A; --sub-strong:#FFD84A; --sub-ink:#15254F;
+  --ok:#5CC796; --bad:#F07563; --warn:#F0B345;
+  --b-am:#79AEF0; --b-lunch:#F2C53D; --b-pm:#5CC796; --b-eve:#F0905F; --b-night:#9A8FE8;
+  --sh:0 0 0 1px #2A3760 }}
 :root[data-theme="dark"] .screen{
-  --surface2:#10141B; --surface:#1A202A; --ink:#E8EDF4; --muted:#93A0B2; --line:#2A3240; --soft:#222A36;
-  --tag:#FFC93C; --tag-ink:#2A1E00; --b-am:#6AA8F5; --b-lunch:#F2B24E; --b-pm:#4CC489; --b-eve:#F27C68; --b-night:#9386F5;
-  --sh:0 0 0 1px #2A3240 }
+  --surface2:#0F1730; --surface:#18223F; --ink:#EEF2FF; --muted:#9AA6C8; --line:#2A3760; --soft:#1F2B4D;
+  --tag:#6E95FF; --tag-ink:#0B1430; --accent:#8FB0FF; --pin:#6E95FF; --blue-soft:#22325F;
+  --sub:#FFE98A; --sub-strong:#FFD84A; --sub-ink:#15254F;
+  --ok:#5CC796; --bad:#F07563; --warn:#F0B345;
+  --b-am:#79AEF0; --b-lunch:#F2C53D; --b-pm:#5CC796; --b-eve:#F0905F; --b-night:#9A8FE8;
+  --sh:0 0 0 1px #2A3760 }
 .screen{background:var(--surface2);color:var(--ink)}
 .screen .apphead .ttl b{font-weight:400;font-size:27px;letter-spacing:.2px}
 .screen .h2{font-size:24px}
@@ -338,11 +352,11 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:6p
 .screen .btn.line{border:0;background:var(--soft)}
 .screen .mini{border:0;background:var(--soft);padding:6px 12px;font-weight:700}
 .screen .chips button{border:0;background:var(--soft)}
-.screen .chips button[aria-checked="true"]{background:var(--ink);color:var(--surface)}
+.screen .chips button[aria-checked="true"]{background:var(--tag);color:var(--tag-ink)}
 .screen .back{border:0;background:var(--surface);box-shadow:var(--sh)}
 .screen .empty{border:0;background:var(--soft);border-radius:14px}
 .screen .sec{font-size:14px;margin:22px 2px 10px}
-.screen .notice{background:color-mix(in srgb,var(--tag) 22%,var(--surface));box-shadow:none}
+.screen .notice{background:var(--blue-soft);box-shadow:none}
 .screen .form input,.screen .form select,.screen .tedit input{border:0;background:var(--soft);border-radius:12px}
 .screen .addbox{border:0;box-shadow:var(--sh);border-radius:18px}
 .screen .sheet{border-radius:28px 28px 0 0}
@@ -362,12 +376,12 @@ label.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:6p
 .screen .chipsx button small{font-size:11px;color:var(--muted);font-weight:600}
 .screen .chipsx button b{font-family:var(--f-disp);font-weight:400;font-size:24px;line-height:1.15}
 .screen .chipsx button span{font-size:10px;font-weight:700;color:var(--muted)}
-.screen .chipsx button[aria-current="true"]{background:var(--ink)}
-.screen .chipsx button[aria-current="true"] small,.screen .chipsx button[aria-current="true"] span{color:var(--surface);opacity:.75}
+.screen .chipsx button[aria-current="true"]{background:var(--tag);color:var(--tag-ink)}
+.screen .chipsx button[aria-current="true"] small,.screen .chipsx button[aria-current="true"] span{color:var(--tag-ink);opacity:.8}
 .screen .chipsx button.td::after{top:-7px;right:50%;transform:translateX(50%)}
 .screen .vtoggle{border:0;background:var(--surface);box-shadow:var(--sh)}
 /* 메인 여행지 */
-.screen .mainrow{background:color-mix(in srgb,var(--tag) 18%,var(--surface));border:0;box-shadow:none}
+.screen .mainrow{background:var(--blue-soft);border:0;box-shadow:none}
 .screen .exrow{margin:0 4px 14px}
 /* 동선 지도 */
 .rmap{padding:12px 12px 10px;margin-bottom:14px}
@@ -498,3 +512,52 @@ body{margin:0;background:var(--bg)}
 @keyframes fadein{from{opacity:0}}
 @keyframes up{from{transform:translateY(24px);opacity:.6}}
 .devbox select{width:100%;padding:9px 10px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);font:inherit}
+
+/* ---------- 구글 장소·지도 ---------- */
+.screen .ph .gphoto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:12px;background:var(--soft)}
+.screen .ph .gaddr{margin-top:4px;font-size:12px;color:var(--muted)}
+.screen .ph .glink{display:inline-block;margin-top:8px;text-decoration:none}
+.rmap .gmap{width:100%;height:180px;border-radius:14px;overflow:hidden;background:var(--soft)}
+.gpin{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px var(--f-body);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.gpin.base{background:var(--ink);color:var(--surface);border-radius:6px;font-size:10px}
+/* 파랑 진하게(--accent): 작은 링크 글자 */
+.screen .ph .glink{color:var(--accent)}
+.screen .sec .n, .screen .hint a{color:var(--accent)}
+
+/* ---------- 시작 화면 (스플래시) : 연노랑 바탕 위 P→J 스위치가 넘어가며 로고가 뜬다. 라이트/다크 같은 모습 ---------- */
+.splash{position:fixed;inset:0;z-index:100;background:#FFF0A3;color:#15254F;display:grid;place-items:center;overflow:hidden;cursor:pointer;transition:opacity .42s ease,transform .42s ease}
+.splash.out{opacity:0;transform:scale(1.03)}
+.sp-dot{position:absolute;border-radius:50%;opacity:0;animation:sp-pop .5s ease forwards}
+.sp-mark{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;padding:0 24px}
+.sp-pj{font:600 13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.3em;color:#5B6788;margin-bottom:6px}
+.sp-tog{position:relative;width:210px;height:108px;border-radius:54px;background:#3F6FE8;box-shadow:0 12px 28px rgba(42,84,194,.32);margin-bottom:22px}
+.sp-tog b{position:absolute;top:50%;transform:translateY(-50%);font:700 40px "IBM Plex Sans KR",system-ui,sans-serif;line-height:1}
+.sp-tog .p{left:38px;color:rgba(255,255,255,.45)}
+.sp-knob{position:absolute;top:9px;left:9px;width:90px;height:90px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  font:700 46px "IBM Plex Sans KR",system-ui,sans-serif;color:#3F6FE8;animation:sp-slide .7s cubic-bezier(.5,1.6,.4,1) .55s forwards}
+.sp-knob span{opacity:0;animation:sp-fade .2s ease .95s forwards}
+.sp-knob::before{content:"P";position:absolute;color:#3F6FE8;opacity:1;animation:sp-fadeout .2s ease .8s forwards}
+.sp-txt{display:grid;gap:8px;opacity:0;animation:sp-in .5s ease 1.2s forwards}
+.splash h1{margin:0;font-family:"Jua","IBM Plex Sans KR",system-ui,sans-serif;font-weight:400;font-size:48px;letter-spacing:1px;line-height:1.1}
+.splash p{margin:0;font:600 15px "IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif}
+@keyframes sp-slide{to{left:111px}}
+@keyframes sp-fade{to{opacity:1}}
+@keyframes sp-fadeout{to{opacity:0}}
+@keyframes sp-pop{from{opacity:0;transform:scale(.4)}to{opacity:var(--o,.6);transform:none}}
+@keyframes sp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .sp-knob{left:111px;animation:none}.sp-knob span{opacity:1;animation:none}.sp-knob::before{opacity:0;animation:none}
+  .sp-txt{opacity:1;animation:none}.sp-dot{opacity:var(--o,.6);animation:none}
+}
+html.seen .splash{display:none}
+
+/* ===== 맑은 날 패스: 연노랑 = 담긴 것 ===== */
+.screen .pitem{background:var(--sub);color:var(--sub-ink);box-shadow:0 2px 6px rgba(21,37,79,.08)}
+.screen .pitem .ic{background:var(--sub-strong);color:var(--sub-ink)}
+.screen .pitem .nm small,.screen .pitem .nm span{color:color-mix(in srgb,var(--sub-ink) 70%,var(--sub))}
+.screen .bdg,.screen .nbdg,.screen .chipsx button.td::after,.screen .dh em{background:var(--sub-strong);color:var(--sub-ink)}
+.screen .star{color:var(--tag)}
+.screen .toast button{color:var(--sub)}
+.screen .rmap .rl{stroke:var(--tag);opacity:.9}
+.screen .prof .av{background:var(--sub);color:var(--sub-ink)}
+.screen .fab{box-shadow:0 8px 22px rgba(42,84,194,.35)}

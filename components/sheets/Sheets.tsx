@@ -110,7 +110,8 @@ function Pick({ s }: { s: Extract<Sheet, { kind: "pick" }> }) {
             <span style={{ flex: 1 }}>
               <b>{p.name}</b>
               <small>
-                {p.city} · {p.area} · {CAT[p.cat]}
+                {p.addr ? p.addr : `${p.city} · ${p.area}`} · {CAT[p.cat]}
+                {p.rating ? ` · ★${p.rating.toFixed(1)}` : ""}
                 {has ? " · 이미 담음" : ""}
               </small>
             </span>

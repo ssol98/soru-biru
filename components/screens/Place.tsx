@@ -6,6 +6,7 @@ import {
 } from "@/lib/domain/engine";
 import type { Node } from "@/lib/domain/types";
 import { curTrip, useApp } from "@/lib/store";
+import { photoSrc } from "@/lib/google/client";
 import { Back, Frame, Ttl } from "../ui";
 
 export function PlaceScreen({ u }: { u: number }) {
@@ -35,10 +36,18 @@ export function PlaceScreen({ u }: { u: number }) {
   return (
     <Frame head={<><Back /><Ttl title="장소" sub={`${it.day}일차 · ${x.date} ${x.dow}`} /></>} id={"p" + u}>
       <div className="ph">
+        {p.photo && <img className="gphoto" src={photoSrc(p.photo, 800)} alt="" loading="lazy" />}
         <h2>{p.name}</h2>
         <p>
           {CAT[p.cat]} · {p.area} · 머무는 시간 {p.dur}분
+          {p.rating ? ` · ★${p.rating.toFixed(1)}${p.nrat ? ` (${p.nrat.toLocaleString()})` : ""}` : ""}
         </p>
+        {p.addr && <p className="gaddr">{p.addr}</p>}
+        {p.gmap && (
+          <a className="mini glink" href={p.gmap} target="_blank" rel="noreferrer">
+            구글 지도에서 보기
+          </a>
+        )}
       </div>
       <div className="card fld">
         <div className="lb">들어간 자리</div>

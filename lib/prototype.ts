@@ -4,7 +4,7 @@ import path from "node:path";
 /** 시연 HTML 원본(아티팩트에서 받은 파일). 새 버전은 이 파일만 덮어쓰면 된다. */
 const SOURCE = path.join(process.cwd(), "prototype", "index.html");
 
-const SITE_TITLE = "소루비루 · 여행 플래너 시연";
+const SITE_TITLE = "PJ패스 · 여행 플래너 시연";
 const SITE_DESC = "가고 싶은 곳만 던지면 J처럼 짜 주는 P형 여행자용 여행 앱 — 시연 프로토타입(더미 데이터)";
 
 /**
@@ -61,7 +61,7 @@ export async function loadPrototypeHtml(): Promise<string> {
     .replace(/<html>/i, '<html lang="ko">')
     .replace(/<head>/i, `<head>\n${head}\n`)
     // 화면 머리글의 가제를 현재 이름으로
-    .replace(/<h1>툭툭 여행 플래너<\/h1>/, "<h1>소루비루 여행 플래너</h1>");
+    .replace(/<h1>툭툭 여행 플래너<\/h1>/, "<h1>PJ패스 여행 플래너</h1>");
 
   return html;
 }

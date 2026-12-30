@@ -1,4 +1,5 @@
 "use client";
+import { GRouteMap, hasMaps } from "../GMap";
 import { useEffect, useRef } from "react";
 import { AP, B, BI, BLOCKS, CAT, MODEN } from "@/lib/domain/data";
 import {
@@ -563,18 +564,32 @@ function RouteMap({ t, d, sq }: { t: Trip; d: number; sq: SeqEntry[] }) {
   }
   const hm2 = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60 ? (m % 60) + "분" : ""}`.trim() : `${m}분`);
   const fr = far as { min: number; mode: string; a: string; b: string } | null;
+  const svg = (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${d}일차 동선 지도`}>
+      <rect className="rbg" x={0} y={0} width={W} height={H} rx={14} />
+      <path className="rl" d={line} />
+      {marks}
+    </svg>
+  );
   return (
     <div className="card rmap">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${d}일차 동선 지도`}>
-        <rect className="rbg" x={0} y={0} width={W} height={H} rx={14} />
-        <path className="rl" d={line} />
-        {marks}
-      </svg>
+      <GRouteMap
+        label={`${d}일차 동선 지도`}
+        pins={P2.map((p, i) => ({
+          lat: p.g.lat,
+          lng: p.g.lng,
+          base: p.k !== "p",
+          color: p.c,
+          label: p.k === "h" ? "숙" : p.k === "a" ? "✈" : String(P2.slice(0, i + 1).filter((x) => x.k === "p").length),
+          title: p.g.area,
+        }))}
+        fallback={svg}
+      />
       <div className="rfoot">
         <span>
           이동 <b>{cnt}번</b> · 약 <b>{hm2(tot)}</b>
         </span>
-        <span>먼 곳은 줄여서 그렸어요</span>
+        {!hasMaps() && <span>먼 곳은 줄여서 그렸어요</span>}
         {fr && (
           <span>
             가장 긴 구간 {fr.a} → {fr.b} {fr.mode} {fr.min}분

@@ -26,6 +26,13 @@ export interface Place {
   dur: number;
   lat: number;
   lng: number;
+  /** 아래는 구글 장소에서 온 경우에만 */
+  addr?: string;
+  rating?: number;
+  nrat?: number;
+  /** Places 사진 이름 (places/…/photos/…) */
+  photo?: string;
+  gmap?: string;
 }
 
 export interface Flight {

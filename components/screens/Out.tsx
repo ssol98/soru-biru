@@ -75,7 +75,7 @@ function NewOrigin() {
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        setErr(A.originSave(String(f.get("n")), String(f.get("a")), f.get("save") === "on") || "");
+        A.originSave(String(f.get("n")), String(f.get("a")), f.get("save") === "on").then((e) => setErr(e || ""));
       }}
     >
       <input type="text" name="n" placeholder="이름 (예: 본가)" aria-label="출발지 이름" autoFocus />

@@ -10,6 +10,7 @@ export function CollectScreen() {
   const t = useApp(curTrip)!;
   const err = useApp((s) => s.err);
   const target = useApp((s) => s.target);
+  const busy = useApp((s) => s.busy);
   const A = useApp.getState();
   const inp = useRef<HTMLInputElement>(null);
 
@@ -54,7 +55,7 @@ export function CollectScreen() {
         }}
       >
         <input ref={inp} type="text" autoComplete="off" placeholder="가게 이름, 하고 싶은 것, 링크 아무거나" aria-label="담을 장소 입력" autoFocus={!!target} />
-        <button type="submit">담기</button>
+        <button type="submit" disabled={busy}>{busy ? "찾는 중" : "담기"}</button>
       </form>
       {err ? <p className="err">{err}</p> : <p className="hint">인스타·블로그 링크를 붙여넣으면 글 속 장소를 찾아요.</p>}
       {target && (

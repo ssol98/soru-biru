@@ -1,4 +1,4 @@
-# 소루비루 (가제)
+# PJ패스 (구 소루비루)
 
 P형 여행자를 위한 여행 계획 앱 아이디어. 가고 싶은 곳을 순서 없이 담으면 앱이 날짜·시간대·동선으로 정리해 준다.
 
@@ -35,3 +35,17 @@ npm run build && npm start
 - 발표: https://claude.ai/artifact/4XUVaUfBZNkNuSo9bF5A2U
 
 데이터(장소·항공편·좌표·환율)는 모두 더미입니다.
+
+## 구글 지도·장소 연동
+
+키를 넣으면 실제 데이터로, 없으면 시연용 더미로 동작한다.
+
+| 환경 변수 | 쓰는 곳 | 켜야 할 API | 키 제한 |
+|---|---|---|---|
+| `GOOGLE_MAPS_API_KEY` | 서버 (`/api/places/search`, `/api/places/photo`, `/api/geocode`) | Places API (New) | API 제한: Places API (New) |
+| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | 브라우저 (일정 탭 동선 지도) | Maps JavaScript API | 웹사이트 제한: `localhost:3000/*`, 배포 도메인 |
+
+- 로컬: `.env.example`을 `.env.local`로 복사해 값을 넣는다.
+- Vercel: Project Settings › Environment Variables에 두 값을 넣고 다시 배포한다.
+- 실제 데이터로 바뀌는 것: 담기·메인 여행지 검색, 장소 사진·평점·주소·구글 지도 링크, 숙소·출발지·내 장소 주소 → 좌표, 일정 탭 동선 지도.
+- 그대로 더미인 것: 인스타·블로그 링크 속 장소, 항공편 조회, 환율·가격.

@@ -6,13 +6,14 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
-import { B, BLOCKS, CAT2E, KR_GEO, LOCAL_GEO, PM } from "./domain/data";
+import { B, BLOCKS, CAT2E, CITY_C, KR_GEO, LOCAL_GEO, PM, registerPlace } from "./domain/data";
+import { geocodeAddr, searchPlaces } from "./google/client";
 import {
   J, NOW, RO, autoPlace, blocked, budgetOf, curOf, days, findFlight, findPlaces, fmt, fx, geocode, linkPlaces, load, mainsOf, nextBlock,
   nightsN, organize, P, pack0, pd, put, reconcile, recommendArea, setClock, setLodg, spentSum, status, todayIdx, toKRW, won, inBlock,
 } from "./domain/engine";
 import { mkExp, mkItem, seed, type Seq, type UserMode } from "./domain/seed";
-import type { BlockKey, Cur, ExpCat, Item, Me, Memory, Mode, MyPlace, Photo, Trip } from "./domain/types";
+import type { BlockKey, Cur, ExpCat, Item, Me, Memory, Mode, MyPlace, Photo, Place, Trip } from "./domain/types";
 
 export type View =
   | { v: "place"; u: number }
@@ -48,6 +49,8 @@ interface Data {
   lastMode: Mode;
   sim: string;
   umode: UserMode;
+  /** 일정에 담긴 구글 장소 (저장할 때 trips에서 모아 넣는다) */
+  gp?: Record<string, Place>;
 }
 interface UI {
   cur: string | null;
@@ -72,13 +75,15 @@ interface UI {
   rEdit: Record<number, boolean>;
   meEdit: boolean;
   hydrated: boolean;
+  /** 구글 검색 중 */
+  busy: boolean;
 }
 type State = Data & UI & Actions;
 
 const uiInit = (): UI => ({
   cur: null, tab: "plan", stack: [], view: "detail", cardIdx: 0, target: null, err: "", createErr: "", sheet: null, toast: null,
   fEdit: {}, fErr: {}, newOrigin: false, plErr: "", mpend: null, mErr: {}, lEdit: {}, lErr: {}, bEdit: false, rEdit: {}, meEdit: false,
-  hydrated: false,
+  hydrated: false, busy: false,
 });
 const clearEdit = (s: State) => {
   s.fEdit = {};
@@ -109,6 +114,15 @@ function landing(s: State) {
 
 let toastSeq = 0;
 
+/** 일정에 담긴 구글 장소만 모아 저장한다 (검색 후보로만 본 곳은 버림) */
+function keptPlaces(trips: Trip[]) {
+  const out: Record<string, Place> = {};
+  for (const t of trips) for (const i of t.items) if (i.pid.startsWith("g:") && PM[i.pid]) out[i.pid] = PM[i.pid];
+  return out;
+}
+/** 한국 출발지 검색 기준점 (서울) */
+const KR_C: [number, number] = [37.5665, 126.978];
+
 interface Actions {
   notify: (msg: string, undo?: () => void) => void;
   dropToast: () => void;
@@ -125,7 +139,7 @@ interface Actions {
   setView: (v: "detail" | "order") => void;
   setCardIdx: (i: number) => void;
   // 담기
-  recognize: (q: string) => void;
+  recognize: (q: string) => Promise<unknown>;
   addPlace: (pid: string) => void;
   pickMulti: (ids: string[]) => void;
   untarget: () => void;
@@ -145,7 +159,7 @@ interface Actions {
   gapFill: (id: string) => void;
   dismiss: (id: string) => void;
   // 메인 여행지
-  mainFind: (d: number, q: string) => void;
+  mainFind: (d: number, q: string) => Promise<unknown>;
   startMain: (d: number, pid: string) => void;
   mainBlock: (b: BlockKey, s: string, e: string) => void;
   mainCancel: () => void;
@@ -159,13 +173,13 @@ interface Actions {
   flightSave: (dir: "out" | "ret", raw: string) => void;
   setOrigin: (id: string) => void;
   setNewOrigin: (on: boolean) => void;
-  originSave: (name: string, addr: string, save: boolean) => string | null;
+  originSave: (name: string, addr: string, save: boolean) => Promise<string | null>;
   setMode: (m: Mode) => void;
   // 숙소
   setLsame: (k: number, on: boolean) => void;
   setLEdit: (k: number) => void;
   lodgRec: () => void;
-  lodgSave: (k: number, name: string, addr: string) => void;
+  lodgSave: (k: number, name: string, addr: string) => Promise<unknown>;
   setREdit: (k: number) => void;
   resSave: (k: number, ci: string, co: string, no: string) => void;
   // 준비물
@@ -190,7 +204,7 @@ interface Actions {
   // 마이
   setMeEdit: (on: boolean) => void;
   meSave: (name: string, passport: string) => void;
-  placeAdd: (name: string, addr: string) => void;
+  placeAdd: (name: string, addr: string) => Promise<unknown>;
   placeDef: (id: string) => void;
   placeDel: (id: string) => void;
   // 시연 설정
@@ -216,6 +230,23 @@ export const useApp = create<State>()(
       };
       const toast = (s: State, msg: string, undo?: () => void) => {
         s.toast = { id: ++toastSeq, msg, undo };
+      };
+      /** 구글 장소 검색 → 쓸 수 없으면 시연용 더미 검색 */
+      const findAny = async (q: string, city: string): Promise<Place[]> => {
+        set((s) => void (s.busy = true));
+        const g = await searchPlaces(q, city);
+        set((s) => void (s.busy = false));
+        if (!g) return findPlaces(q, city);
+        g.forEach(registerPlace);
+        return g;
+      };
+      /** 주소 → 좌표. 구글을 쓸 수 없으면 더미 지명 사전으로 */
+      const geoAny = async (q: string, dict: [string, number, number][], near?: [number, number]) => {
+        set((s) => void (s.busy = true));
+        const g = await geocodeAddr(q, near);
+        set((s) => void (s.busy = false));
+        if (g === undefined) return geocode(q, dict);
+        return g && { key: g.area || q, lat: g.lat, lng: g.lng };
       };
       const withTrip = (fn: (s: State, t: Trip) => void) =>
         set((s) => {
@@ -290,18 +321,18 @@ export const useApp = create<State>()(
         setCardIdx: (i) => set((s) => void (s.cardIdx = i)),
 
         /* ---------- 담기 ---------- */
-        recognize: (raw) => {
+        recognize: async (raw) => {
           const q = raw.trim();
           const s0 = get();
           const t = curTrip(s0);
-          if (!t || !q) return;
+          if (!t || !q || s0.busy) return;
           set((s) => void (s.err = ""));
           if (/^https?:\/\//i.test(q)) {
             const c = linkPlaces(q, t.city);
             if (!c.length) return set((s) => void (s.err = "링크에서 장소를 찾지 못했어요. 가게 이름을 직접 적어 주세요."));
             return set((s) => void (s.sheet = { kind: "pick", ids: c.map((p) => p.id), title: "링크 속 글에서 찾은 장소예요", sub: "담을 곳을 모두 골라 주세요", mode: "multi" }));
           }
-          const c = findPlaces(q, t.city);
+          const c = await findAny(q, t.city);
           if (!c.length)
             return set((s) => void (s.err = `'${q}'에 맞는 장소를 ${t.city} 주변에서 찾지 못했어요. 가게 이름이나 지역을 같이 적어 보세요.`));
           if (c.length === 1) return get().addPlace(c[0].id);
@@ -485,10 +516,10 @@ export const useApp = create<State>()(
         dismiss: (id) => withTrip((_s, t) => void t.dismissed.push(id)),
 
         /* ---------- 메인 여행지 ---------- */
-        mainFind: (d, q) => {
+        mainFind: async (d, q) => {
           const t = curTrip(get());
-          if (!t || !q.trim()) return;
-          const c = findPlaces(q.trim(), t.city);
+          if (!t || !q.trim() || get().busy) return;
+          const c = await findAny(q.trim(), t.city);
           if (!c.length) return set((s) => void (s.mErr[d] = `'${q}'에 맞는 곳을 ${t.city} 주변에서 찾지 못했어요.`));
           if (c.length === 1) return get().startMain(d, c[0].id);
           set((s) => void (s.sheet = { kind: "pick", ids: c.map((p) => p.id), title: `'${q}' 어느 곳인가요?`, sub: `${d}일차 메인 여행지로 정할 곳을 골라 주세요`, mode: "main", d }));
@@ -612,9 +643,9 @@ export const useApp = create<State>()(
             s.newOrigin = false;
           }),
         setNewOrigin: (on) => set((s) => void (s.newOrigin = on)),
-        originSave: (name, addr, save) => {
+        originSave: async (name, addr, save) => {
           if (!name.trim() || !addr.trim()) return "이름과 주소를 모두 넣어 주세요.";
-          const g = geocode(addr, KR_GEO);
+          const g = await geoAny(addr, KR_GEO, KR_C);
           if (!g) return "주소를 찾지 못했어요. 구·동 이름까지 넣어 주세요.";
           withTrip((s, t) => {
             const pl: MyPlace = { id: "pl" + Date.now(), name: name.trim(), addr: addr.trim(), lat: g.lat, lng: g.lng, def: !s.places.length };
@@ -650,16 +681,19 @@ export const useApp = create<State>()(
               if (!t.lodg[k - 1]) t.lodg[k - 1] = { name: "", addr: "", area: rec.area, lat: rec.lat, lng: rec.lng, rec: true };
             toast(s, `비어 있던 박을 ${rec.area} 근처로 뒀어요 · 숙소를 예약하면 이름을 넣어 주세요`);
           }),
-        lodgSave: (k, nm, ad) =>
+        lodgSave: async (k, nm, ad) => {
+          const t0 = curTrip(get());
+          if (!t0) return;
+          if (!ad) return set((s) => void (s.lErr[k] = "주소를 넣어 주세요. 숙소 위치로 하루의 시작과 끝을 계산해요."));
+          const g = await geoAny(nm ? `${nm} ${ad}` : ad, LOCAL_GEO, CITY_C[t0.city]);
           withTrip((s, t) => {
-            if (!ad) return void (s.lErr[k] = "주소를 넣어 주세요. 숙소 위치로 하루의 시작과 끝을 계산해요.");
-            const g = geocode(ad, LOCAL_GEO);
             if (!g) return void (s.lErr[k] = "주소를 찾지 못했어요. 역 이름이나 동네 이름을 같이 넣어 주세요.");
             s.lErr[k] = "";
             setLodg(t, k, { name: nm, addr: ad, area: g.key, lat: g.lat, lng: g.lng });
             s.lEdit[k] = false;
             toast(s, `${k}박 숙소를 ${nm ? `'${nm}'` : ad}로 정했어요 · ${g.key} 기준으로 계산해요`);
-          }),
+          });
+        },
         setREdit: (k) => set((s) => void (s.rEdit[k] = true)),
         resSave: (k, ci, co, no) =>
           withTrip((s, t) => {
@@ -786,15 +820,16 @@ export const useApp = create<State>()(
             s.meEdit = false;
             toast(s, "내 정보를 저장했어요");
           }),
-        placeAdd: (nm, ad) =>
+        placeAdd: async (nm, ad) => {
+          if (!nm.trim() || !ad.trim()) return set((s) => void (s.plErr = "이름과 주소를 모두 넣어 주세요."));
+          const g = await geoAny(ad, KR_GEO, KR_C);
           set((s) => {
-            if (!nm.trim() || !ad.trim()) return void (s.plErr = "이름과 주소를 모두 넣어 주세요.");
-            const g = geocode(ad, KR_GEO);
             if (!g) return void (s.plErr = "주소를 찾지 못했어요. 구·동 이름까지 넣어 주세요. (예: 서울 마포구 합정동)");
             s.plErr = "";
             s.places.push({ id: "pl" + Date.now(), name: nm.trim(), addr: ad.trim(), lat: g.lat, lng: g.lng, def: !s.places.length });
             toast(s, `${J(nm.trim(), "을", "를")} 내 장소에 추가했어요`);
-          }),
+          });
+        },
         placeDef: (id) =>
           set((s) => {
             s.places.forEach((p) => (p.def = p.id === id));
@@ -836,6 +871,7 @@ export const useApp = create<State>()(
             toast(s, "시연 데이터를 다시 불러왔어요");
           }),
         onHydrated: () => {
+          Object.values(get().gp || {}).forEach(registerPlace);
           setClock(get().sim);
           set((s) => {
             landing(s);
@@ -847,7 +883,7 @@ export const useApp = create<State>()(
     {
       name: "sorubiru-v1",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ trips: s.trips, places: s.places, me: s.me, seq: s.seq, lastMode: s.lastMode, sim: s.sim, umode: s.umode }),
+      partialize: (s) => ({ trips: s.trips, places: s.places, me: s.me, seq: s.seq, lastMode: s.lastMode, sim: s.sim, umode: s.umode, gp: keptPlaces(s.trips) }),
       onRehydrateStorage: () => (state) => state?.onHydrated(),
     },
   ),
