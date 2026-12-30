@@ -502,7 +502,8 @@ body{margin:0;background:var(--bg)}
 .screen{width:100%;max-width:480px;height:100dvh;margin:0 auto;border-radius:0}
 @media (min-width:600px){
   body{padding:24px 0}
-  .screen{height:min(880px,calc(100dvh - 48px));border-radius:36px;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(15,20,25,.18)}
+  /* 폭 고정(480)이면 창 높이에 따라 납작/길쭉해진다 → 높이에 맞춰 폰 비율(390:844)을 유지 */
+  .screen{height:min(844px,calc(100dvh - 48px));width:auto;max-width:calc(100vw - 32px);aspect-ratio:390/844;border-radius:36px;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(15,20,25,.18)}
 }
 .screen .apphead{padding-top:max(12px,env(safe-area-inset-top,0px))}
 .screen .nav{margin-bottom:max(8px,env(safe-area-inset-bottom,0px))}
