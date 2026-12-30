@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <!-- 탭 아이콘(맑은 날 패스 · 로고 A 스위치): 파란 바탕 + 연노랑 알약 + 흰 J 손잡이. 16px에서도 모양이 읽히게 글자 없이 -->
+  <!-- 탭 아이콘(맑은 날 패스 · 메인 컨셉 B 짐 태그): 파란 바탕 + 기운 연노랑 태그 + 파란 구멍. 16px에서도 읽히게 글자 없이 -->
   <rect width="120" height="120" rx="28" fill="#3F6FE8"/>
-  <rect x="8" y="30" width="104" height="60" rx="30" fill="#FFF0A3"/>
-  <circle cx="82" cy="60" r="26" fill="#FFFFFF"/>
+  <g transform="rotate(-12 60 60)">
+    <rect x="26" y="16" width="68" height="90" rx="12" fill="#FFF0A3"/>
+    <circle cx="60" cy="36" r="11" fill="#3F6FE8"/>
+  </g>
 </svg>

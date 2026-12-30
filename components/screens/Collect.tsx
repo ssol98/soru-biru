@@ -24,7 +24,7 @@ export function CollectScreen() {
   const Row = ({ it, right }: { it: Item; right?: React.ReactNode }) => {
     const p = P(it);
     return (
-      <div className="card pitem">
+      <div className={`card pitem ${it.main ? "is-main" : it.status === "saved" ? "is-note" : it.status === "pass" ? "is-pass" : ""}`}>
         <div className="ic">{it.main ? "★" : CAT[p.cat].slice(0, 2)}</div>
         <div className="nm">
           <b>{p.name}</b>

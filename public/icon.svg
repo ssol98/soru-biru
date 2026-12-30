@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- 앱 아이콘(홈 화면·설치용, 맑은 날 패스 · 로고 A 스위치): 손잡이가 P에서 J로 넘어간 순간 -->
+  <!-- 앱 아이콘(홈 화면·설치용, 맑은 날 패스 · 메인 컨셉 B 짐 태그): 줄에 매달린 연노랑 PJ 태그 -->
   <rect width="512" height="512" rx="112" fill="#3F6FE8"/>
-  <rect x="52" y="146" width="408" height="220" rx="110" fill="#FFF0A3"/>
-  <text x="148" y="292" text-anchor="middle" font-family="IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="700" font-size="96" fill="#15254F" fill-opacity=".35">P</text>
-  <circle cx="350" cy="256" r="90" fill="#FFFFFF"/>
-  <text x="350" y="290" text-anchor="middle" font-family="IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="700" font-size="100" fill="#3F6FE8">J</text>
+  <path d="M256 48 C 222 82 238 118 248 144" stroke="#FFFFFF" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(-12 256 282)">
+    <rect x="136" y="128" width="240" height="316" rx="38" fill="#FFF0A3"/>
+    <circle cx="256" cy="180" r="26" fill="#3F6FE8"/>
+    <text x="256" y="352" text-anchor="middle" font-family="IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="700" font-size="104" fill="#15254F">PJ</text>
+  </g>
 </svg>

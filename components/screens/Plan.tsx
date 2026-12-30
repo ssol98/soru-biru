@@ -351,7 +351,7 @@ function DayPage({ t, d }: { t: Trip; d: number }) {
         inner.push(
           <div
             key={it.uid}
-            className="tr it tap"
+            className={`tr it tap ${it.main ? "is-main" : "is-got"}`}
             draggable={!it.main}
             data-u={it.uid}
             {...pressable(open)}
